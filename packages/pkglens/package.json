@@ -1,0 +1,58 @@
+{
+  "name": "pkglens",
+  "version": "0.1.0",
+  "description": "Inspect npm packages before you install them.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Damiano Ciarla",
+  "homepage": "https://damianociarla.github.io/pkglens/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/damianociarla/pkglens.git"
+  },
+  "bugs": {
+    "url": "https://github.com/damianociarla/pkglens/issues"
+  },
+  "keywords": [
+    "npm",
+    "security",
+    "provenance",
+    "supply-chain",
+    "dependencies",
+    "typescript"
+  ],
+  "bin": {
+    "pkglens": "./dist/cli.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsup src/index.ts src/cli.ts --format esm --dts --clean",
+    "dev": "tsx src/cli.ts",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "npm run build && npm test"
+  },
+  "devDependencies": {
+    "@types/node": "^24.3.0",
+    "tsup": "^8.5.0",
+    "tsx": "^4.20.5",
+    "typescript": "^5.9.2",
+    "vitest": "^3.2.4"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  }
+}

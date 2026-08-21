@@ -1,0 +1,17 @@
+{
+  "name": "@pkglens/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsup && cp package.json dist/package.json",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "pkglens": "*"
+  },
+  "devDependencies": {
+    "tsup": "^8.5.0"
+  }
+}

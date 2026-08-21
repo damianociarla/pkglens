@@ -1,0 +1,79 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+  pages: write
+
+concurrency:
+  group: production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm audit --audit-level=high
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build --workspace pkglens
+      - run: npm run build --workspace @pkglens/api
+
+      - name: Package Lambda
+        run: |
+          cd apps/api/dist
+          zip -q ../pkglens-api.zip handler.js handler.js.map package.json
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Upload Lambda artifact
+        run: aws s3 cp apps/api/pkglens-api.zip "s3://${{ vars.AWS_ARTIFACT_BUCKET }}/releases/${GITHUB_SHA}.zip"
+
+      - name: Deploy API with CloudFormation
+        run: |
+          aws cloudformation deploy \
+            --stack-name pkglens-api \
+            --template-file infra/aws/api.yml \
+            --parameter-overrides \
+              ArtifactBucket=${{ vars.AWS_ARTIFACT_BUCKET }} \
+              ArtifactKey=releases/${GITHUB_SHA}.zip \
+              LambdaExecutionRoleArn=${{ vars.AWS_LAMBDA_ROLE_ARN }} \
+              AllowedOrigin=https://damianociarla.github.io \
+            --no-fail-on-empty-changeset
+
+      - name: Read API URL
+        id: api
+        run: |
+          api_url=$(aws cloudformation describe-stacks --stack-name pkglens-api --query "Stacks[0].Outputs[?OutputKey=='ApiUrl'].OutputValue" --output text)
+          echo "url=${api_url}" >> "$GITHUB_OUTPUT"
+
+      - name: Build GitHub Pages site
+        run: npm run build --workspace @pkglens/web
+        env:
+          PUBLIC_BASE_PATH: /pkglens/
+          VITE_PUBLIC_SITE_URL: https://damianociarla.github.io/pkglens/
+          VITE_API_URL: ${{ steps.api.outputs.url }}
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: apps/web/dist
+      - uses: actions/deploy-pages@v4
+        id: pages
