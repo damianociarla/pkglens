@@ -61,6 +61,11 @@ web_modules/
 
 # Output of 'npm pack'
 *.tgz
+*.zip
+
+# Local browser QA artifacts
+.playwright-cli/
+output/
 
 # Yarn Integrity file
 .yarn-integrity

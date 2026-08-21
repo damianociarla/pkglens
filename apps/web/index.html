@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PkgLens — Inspect npm packages before you install</title>
+    <meta name="description" content="Inspect npm lifecycle scripts, native code, dependency weight, maintenance signals, and release provenance before you run npm install." />
+    <meta name="author" content="Damiano Ciarla" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="theme-color" content="#0a0a09" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' %VITE_API_URL%; img-src 'self' data:; style-src 'self'; script-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
+    <link rel="canonical" href="%VITE_PUBLIC_SITE_URL%" />
+    <link rel="icon" href="%BASE_URL%favicon.svg" type="image/svg+xml" sizes="any" />
+    <link rel="icon" href="%BASE_URL%favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="%BASE_URL%apple-touch-icon.png" sizes="180x180" />
+    <link rel="manifest" href="%BASE_URL%site.webmanifest" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="PkgLens" />
+    <meta property="og:url" content="%VITE_PUBLIC_SITE_URL%" />
+    <meta property="og:title" content="PkgLens — Know what npm install is about to do" />
+    <meta property="og:description" content="A static npm package inspector for lifecycle scripts, native code, dependency weight, maintenance, and provenance." />
+    <meta property="og:image" content="%VITE_PUBLIC_SITE_URL%social-card.png" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="PkgLens scanning the contents of an npm package" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="PkgLens — Know what npm install is about to do" />
+    <meta name="twitter:description" content="Inspect npm packages without installing or executing them." />
+    <meta name="twitter:image" content="%VITE_PUBLIC_SITE_URL%social-card.png" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": ["SoftwareApplication", "WebApplication"],
+        "name": "PkgLens",
+        "url": "%VITE_PUBLIC_SITE_URL%",
+        "description": "A static npm package inspector for lifecycle scripts, native code, dependency weight, maintenance signals, and provenance.",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "Any modern web browser or Node.js 20+",
+        "license": "https://opensource.org/license/mit",
+        "codeRepository": "https://github.com/damianociarla/pkglens",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "EUR" },
+        "author": { "@type": "Person", "name": "Damiano Ciarla", "url": "https://github.com/damianociarla" }
+      }
+    </script>
+  </head>
+  <body>
+    <header class="nav">
+      <a class="brand" href="#top" aria-label="PkgLens home"><span class="brand-mark">P/</span><span>PkgLens</span></a>
+      <nav aria-label="Primary navigation">
+        <a href="#method">Method</a>
+        <a href="https://github.com/damianociarla/pkglens">GitHub ↗</a>
+      </nav>
+    </header>
+
+    <main id="top">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-grid" aria-hidden="true"></div>
+        <div class="hero-copy">
+          <p class="eyebrow reveal">Open-source npm intelligence</p>
+          <h1 id="hero-title" class="reveal">Know what <code>npm install</code> is about to do.</h1>
+          <p class="hero-intro reveal">Inspect lifecycle scripts, native code, dependency weight, maintenance, and provenance—without executing the package.</p>
+          <form class="package-search reveal" data-package-form>
+            <label for="package-input">Package or package@version</label>
+            <div>
+              <span aria-hidden="true">$</span>
+              <input id="package-input" name="package" value="esbuild" autocomplete="off" spellcheck="false" aria-describedby="search-note" />
+              <button type="submit">Inspect <b>↗</b></button>
+            </div>
+            <small id="search-note">Reads public npm metadata. Never installs or executes package code.</small>
+          </form>
+        </div>
+
+        <div class="xray" aria-hidden="true">
+          <div class="xray-head"><span>PACKAGE / XRAY</span><span class="live-dot">LIVE</span></div>
+          <div class="package-cube">
+            <div class="cube-face face-back"></div>
+            <div class="cube-face face-mid"></div>
+            <div class="cube-face face-front">
+              <span class="npm-glyph">npm</span>
+              <strong>esbuild</strong>
+              <small>0.28.2</small>
+            </div>
+            <div class="scan-beam"></div>
+          </div>
+          <div class="manifest-lines">
+            <p><span>01</span><b>postinstall</b><i class="warn">detected</i></p>
+            <p><span>02</span><b>native binary</b><i class="warn">yes</i></p>
+            <p><span>03</span><b>provenance</b><i>verified</i></p>
+            <p><span>04</span><b>unpacked</b><i>958.5 KB</i></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="analysis" id="analysis" aria-labelledby="analysis-title">
+        <div class="analysis-title">
+          <p class="eyebrow">Live analysis</p>
+          <h2 id="analysis-title">Package report</h2>
+          <p>Every result is calculated by the open-source PkgLens API from public npm registry metadata.</p>
+        </div>
+
+        <div class="report" data-report data-state="idle" aria-live="polite">
+          <div class="report-idle" data-report-idle>
+            <span>WAITING FOR INPUT</span>
+            <p>Try <button type="button" data-example="vite">vite</button>, <button type="button" data-example="sharp">sharp</button>, or <button type="button" data-example="request">request</button>.</p>
+          </div>
+          <div class="report-loading" data-report-loading hidden>
+            <span>FETCHING REGISTRY METADATA</span>
+            <div class="loading-rule"><i></i></div>
+            <p data-loading-copy>Resolving package version…</p>
+          </div>
+          <div class="report-error" data-report-error hidden>
+            <span>ANALYSIS FAILED</span>
+            <p data-error-copy></p>
+          </div>
+          <div class="report-result" data-report-result hidden>
+            <div class="result-summary">
+              <div>
+                <p class="result-kicker">Resolved package</p>
+                <h3><span data-package-name></span><small data-package-version></small></h3>
+                <p data-package-description></p>
+              </div>
+              <div class="risk-dial" data-risk-dial>
+                <strong data-risk-score>0</strong>
+                <span data-risk-label>LOW RISK</span>
+              </div>
+            </div>
+            <dl class="metrics">
+              <div><dt>Dependencies</dt><dd data-metric-deps>0</dd></div>
+              <div><dt>Install scripts</dt><dd data-metric-scripts>0</dd></div>
+              <div><dt>Unpacked</dt><dd data-metric-size>—</dd></div>
+              <div><dt>Files</dt><dd data-metric-files>—</dd></div>
+            </dl>
+            <div class="signal-list" data-signal-list></div>
+            <div class="report-actions">
+              <button type="button" data-copy-report>Copy report URL</button>
+              <a data-npm-link href="#analysis" target="_blank" rel="noopener">View on npm ↗</a>
+              <a data-provenance-link href="#analysis" target="_blank" rel="noopener" hidden>View attestation ↗</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="method" id="method" aria-labelledby="method-title">
+        <div class="method-copy">
+          <p class="eyebrow">Metadata only by design</p>
+          <h2 id="method-title">Look inside.<br />Run nothing.</h2>
+          <p>PkgLens reads registry metadata and published manifests. It never runs lifecycle scripts, imports the package, or grants it access to your machine.</p>
+        </div>
+        <ol class="method-list">
+          <li><span>01</span><div><h3>Resolve</h3><p>Map tags and versions against the public npm registry.</p></div></li>
+          <li><span>02</span><div><h3>Inspect</h3><p>Score install hooks, native indicators, size, age, and dependency surface.</p></div></li>
+          <li><span>03</span><div><h3>Verify</h3><p>Surface npm provenance attestations and source repository metadata.</p></div></li>
+          <li><span>04</span><div><h3>Share</h3><p>Turn the exact package version into a reproducible report URL.</p></div></li>
+        </ol>
+      </section>
+
+      <section class="provenance" aria-labelledby="provenance-title">
+        <div class="attestation-visual" aria-hidden="true">
+          <span>SLSA / PROVENANCE / V1</span>
+          <svg viewBox="0 0 600 330"><path d="M52 165H190C240 165 220 74 300 74S360 256 438 256H548"/><circle cx="52" cy="165" r="12"/><circle cx="300" cy="74" r="12"/><circle cx="438" cy="256" r="12"/><circle cx="548" cy="256" r="12"/></svg>
+          <strong>BUILD ORIGIN<br />CONNECTED</strong>
+        </div>
+        <div>
+          <p class="eyebrow">Supply-chain context</p>
+          <h2 id="provenance-title">A checksum tells you what. Provenance tells you where from.</h2>
+          <p>PkgLens makes npm attestations visible, so trusted publishing becomes a signal developers can actually use.</p>
+          <a href="https://docs.npmjs.com/trusted-publishers/">How npm provenance works ↗</a>
+        </div>
+      </section>
+
+      <section class="final-cta" aria-labelledby="cta-title">
+        <p class="eyebrow">Use it from the terminal</p>
+        <h2 id="cta-title">Inspect first.<br />Install second.</h2>
+        <div class="cli-command"><code>npx pkglens esbuild@latest</code><button type="button" data-copy-command>Copy</button></div>
+        <a href="https://github.com/damianociarla/pkglens">Star PkgLens on GitHub ↗</a>
+      </section>
+    </main>
+
+    <footer>
+      <a class="brand" href="#top"><span class="brand-mark">P/</span><span>PkgLens</span></a>
+      <p>Built by <a href="https://github.com/damianociarla">Damiano Ciarla</a> · MIT licensed</p>
+    </footer>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
